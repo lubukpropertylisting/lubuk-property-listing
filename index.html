@@ -1169,4 +1169,15 @@ document.addEventListener('DOMContentLoaded',()=>{
 });
 </script>
 
+<script>
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/service-worker.js')
+      .catch(function (error) {
+        console.warn('PWA service worker registration failed:', error);
+      });
+  });
+}
+</script>
+
 </body></html>
