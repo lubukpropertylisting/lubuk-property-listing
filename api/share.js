@@ -1,5 +1,5 @@
 // Vercel Function: link preview (WhatsApp / Facebook / Threads / Telegram) for a shared listing.
-// "/?share=<listing id>&wa=…&by=…" is routed here (see vercel.json). It returns the normal app page,
+// "/?share=<listing id>&wa=…&by=…" is routed here (see vercel.json; the app page is app.html so "/" is not a static file). It returns the normal app page,
 // but with the preview tags filled in from that listing: cover photo, title, price and specs.
 // Only public listing columns are read (same as a visitor), so the uploader's identity is never exposed.
 const fs = require('fs');
@@ -14,14 +14,14 @@ const money = n => 'RM ' + Number(n || 0).toLocaleString('en-MY', { maximumFract
 
 let shell = null;
 function page() {
-  if (!shell) shell = fs.readFileSync(path.join(process.cwd(), 'index.html'), 'utf8');
+  if (!shell) shell = fs.readFileSync(path.join(process.cwd(), 'app.html'), 'utf8');
   return shell;
 }
 
 async function listing(id) {
   const cols = 'id,title,location,price,category,type,beds,baths,size,headline,photos,cover_index,status';
   const r = await fetch(`${SUPABASE_URL}/rest/v1/properties?id=eq.${id}&select=${cols}`, {
-    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
+    headers: { apikey: SUPABASE_KEY, Accept: 'application/json' },
   });
   if (!r.ok) return null;
   const rows = await r.json();

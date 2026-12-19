@@ -1,7 +1,7 @@
 /* Diamond Team PWA service worker */
-const VERSION = 'dt-v2.0.2';
-const SHELL = ['/', '/index.html', '/css/styles.css?v=2.0.2', '/js/config.js?v=2.0.2', '/js/core.js?v=2.0.2', '/js/export.js?v=2.0.2', '/js/data.js?v=2.0.2',
-  '/js/inventory.js?v=2.0.2', '/js/calculators.js?v=2.0.2', '/js/work.js?v=2.0.2', '/js/app.js?v=2.0.2', '/manifest.webmanifest',
+const VERSION = 'dt-v2.0.3';
+const SHELL = ['/', '/app.html', '/css/styles.css?v=2.0.3', '/js/config.js?v=2.0.3', '/js/core.js?v=2.0.3', '/js/export.js?v=2.0.3', '/js/data.js?v=2.0.3',
+  '/js/inventory.js?v=2.0.3', '/js/calculators.js?v=2.0.3', '/js/work.js?v=2.0.3', '/js/app.js?v=2.0.3', '/manifest.webmanifest',
   '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png', '/icons/favicon-32.png', '/assets/logo-600.jpg'];
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
@@ -16,8 +16,8 @@ self.addEventListener('fetch', e => {
   if (url.hostname.endsWith('.supabase.co') || url.hostname.endsWith('.supabase.in')) return;
   // Pages: network first so new deployments show up immediately, cache as offline fallback.
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(r => { const copy = r.clone(); caches.open(VERSION).then(c => c.put('/index.html', copy)); return r; })
-      .catch(() => caches.match('/index.html')));
+    e.respondWith(fetch(req).then(r => { const copy = r.clone(); caches.open(VERSION).then(c => c.put('/', copy)); return r; })
+      .catch(() => caches.match('/')));
     return;
   }
   // Own static files, CDN libraries and fonts: stale-while-revalidate.

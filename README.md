@@ -6,7 +6,7 @@ Sistem listing hartanah untuk Diamond Team. Boleh dipasang (install) di telefon 
 
 | Fail / folder | Fungsi |
 |---|---|
-| `index.html` | Halaman utama (ganti `index.html` lama) |
+| `app.html` | Halaman utama app. Alamat `/` dihalakan ke sini oleh `vercel.json`, dan link listing (`?share=`) melalui `api/share.js` supaya pratonton WhatsApp/Facebook memaparkan gambar rumah |
 | `css/styles.css` | Reka bentuk (font Montserrat + Inter, warna navy & emas logo) |
 | `js/config.js` | URL & publishable key Supabase, had stok (1000 / 900 Subsale / 100 Rental) |
 | `js/app.js` | Login, menu, Dashboard, Team & Access, halaman pelawat |

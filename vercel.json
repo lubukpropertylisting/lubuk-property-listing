@@ -14,7 +14,7 @@
       ]
     },
     {
-      "source": "/index.html",
+      "source": "/app.html",
       "headers": [
         {
           "key": "Cache-Control",
@@ -55,11 +55,19 @@
         }
       ],
       "destination": "/api/share"
+    },
+    {
+      "source": "/",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/index.html",
+      "destination": "/app.html"
     }
   ],
   "functions": {
     "api/share.js": {
-      "includeFiles": "index.html"
+      "includeFiles": "app.html"
     }
   }
 }
