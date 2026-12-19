@@ -209,7 +209,7 @@ const Inv = {
   async share(id, platform) {
     const p = Props.get(id); if (!p) return; const d = this.shareData(p); const enc = encodeURIComponent(d.text);
     if (!APP.visitor && ['facebook', 'tiktok', 'threads'].includes(platform)) Marketing.record(p, platform);
-    if (platform === 'facebook') window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(d.link), '_blank');
+    if (platform === 'facebook') this.fbShare(d.link, d.text);
     else if (platform === 'threads') window.open('https://www.threads.net/intent/post?text=' + enc, '_blank');
     else if (platform === 'whatsapp') window.open('https://wa.me/?text=' + enc, '_blank');
     else if (platform === 'tiktok') {
@@ -217,18 +217,32 @@ const Inv = {
       toast('Caption & link copied. Paste it in TikTok and upload the photos/video.', 'info');
     }
   },
+  /* Facebook: on phones the Facebook app drops links opened through facebook.com/sharer, so use the
+     phone's own share sheet (the link and its house-photo preview are attached). Facebook does not allow
+     pre-filled captions, so the caption is copied for the agent to paste. Must run inside the tap. */
+  fbShare(link, text) {
+    const mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
+    if (text) copyText(text);
+    if (mobile && navigator.share) {
+      navigator.share({ url: link }).then(() => { }).catch(e => { if (e && e.name !== 'AbortError') window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(link), '_blank'); });
+      if (text) toast('Caption copied. Choose Facebook, then long-press the text box and tap Paste.', 'info');
+      return;
+    }
+    window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(link), '_blank');
+    if (text) toast('Caption copied. Paste it into your Facebook post.', 'info');
+  },
   async shareInventoryLink() {
     const ag = sharingAgent(); const url = new URL(BASE_URL());
     if (ag.phone) url.searchParams.set('wa', ag.phone); else { toast('Add your WhatsApp number to your team profile first.', 'err'); return; }
     if (ag.name) url.searchParams.set('by', ag.name); if (ag.id) url.searchParams.set('agent_id', ag.id);
-    const link = url.toString(); const text = `Lihat senarai hartanah terkini oleh ${ag.name || 'Diamond Team'}:\n${link}`;
+    const link = url.toString(); const text = `Lihat senarai hartanah terkini oleh ${ag.name || 'Diamond Team'}:\n${link}`; this._invShare = { link, text };
     openModal({
       title: 'Share Inventory Link',
       body: `<p class="muted" style="margin-top:0">Visitors who open this link can browse and search all Property Inventory listings (no login). Enquiries go to <b>your</b> WhatsApp.</p>
         <div class="input-group"><input readonly value="${esc(link)}" id="invLink"><button class="btn ghost" onclick="copyText($('#invLink').value).then(()=>toast('Link copied'))">${icon('copy')} Copy</button></div>
         <div class="share-row mt-3">
           <button class="share-btn wa" onclick="window.open('https://wa.me/?text=${encodeURIComponent(text).replace(/'/g, '%27')}','_blank')">${BRAND_ICONS.whatsapp} WhatsApp</button>
-          <button class="share-btn fb" onclick="window.open('https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link).replace(/'/g, '%27')}','_blank')">${BRAND_ICONS.facebook} Facebook</button>
+          <button class="share-btn fb" onclick="Inv.fbShare(Inv._invShare.link, Inv._invShare.text)">${BRAND_ICONS.facebook} Facebook</button>
           <button class="share-btn th" onclick="window.open('https://www.threads.net/intent/post?text=${encodeURIComponent(text).replace(/'/g, '%27')}','_blank')">${BRAND_ICONS.threads} Threads</button>
           ${navigator.share ? `<button class="share-btn pdf" onclick="navigator.share({title:'Property Listings',text:${esc(JSON.stringify(text))}}).catch(()=>{})">${icon('share')} More…</button>` : ''}
         </div>`,
