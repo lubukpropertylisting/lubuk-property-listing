@@ -309,7 +309,7 @@ const Diary = {
       }
       host.innerHTML = html + '</div>';
     } else {
-      $('#diaryTitle').textContent = sel.toLocaleDateString('en-MY', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      $('#diaryTitle').textContent = sel.toLocaleDateString('en-MY', { weekday: 'long' }) + ', ' + fmtDate(sel);
       const es = all.filter(e => e.date === this.date); let html = '';
       for (let h = 7; h <= 22; h++) {
         const t = pad2(h) + ':00'; const items = es.filter(e => Number(e.time.split(':')[0]) === h).sort((a, b) => a.time.localeCompare(b.time));

@@ -86,6 +86,13 @@ drop policy if exists "dt marketing insert own" on public.marketing_tracker_acti
 create policy "dt marketing insert own" on public.marketing_tracker_activities for insert to authenticated
   with check (user_id = auth.uid() and public.dt_is_member());
 
+-- Signed-in members need table access (RLS above/below still limits them to their own rows).
+alter table public.team_reminders enable row level security;
+grant select, insert, update, delete on public.team_reminders to authenticated;
+grant select, insert, update, delete on public.team_notepad   to authenticated;
+grant select, insert, update, delete on public.team_clients   to authenticated;
+grant select, insert on public.marketing_tracker_activities   to authenticated;
+
 -- Private client documents: each agent can only reach files under their own folder.
 insert into storage.buckets (id, name, public) values ('client-documents', 'client-documents', false)
 on conflict (id) do nothing;

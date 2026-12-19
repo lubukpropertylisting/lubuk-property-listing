@@ -163,7 +163,7 @@ const Est = {
 };
 
 /* ---------------- Owner Cost & Net Proceeds ---------------- */
-const OWNER_BILLS = [['assessment', 'Cukai Harta'], ['quitRent', 'Cukai Tanah'], ['penaltyConsent', 'Penalty Consent (if any)'], ['tnb', 'TNB'], ['water', 'SAJ / Air'], ['iwk', 'IWK'], ['maintenance', 'Maintenance Fees'], ['legal', 'Legal Fees']];
+const OWNER_BILLS = [['legal', 'Legal Fees'], ['assessment', 'Cukai Harta'], ['quitRent', 'Cukai Tanah'], ['penaltyConsent', 'Penalty Consent (if any)'], ['tnb', 'TNB'], ['water', 'SAJ / Air'], ['iwk', 'IWK'], ['maintenance', 'Maintenance Fees']];
 const Owner = {
   name: 'Owner',
   s: { preparedFor: '', preparedBy: '', address: '', date: '', sale: 195000, loan: 30000, rate: 3.24, perfection: 4000, perfectionStatus: 'not-done', assessment: 0, quitRent: 0, penaltyConsent: 0, tnb: 0, water: 0, iwk: 0, maintenance: 0, legal: 0, otherDesc: '', other: 0 },

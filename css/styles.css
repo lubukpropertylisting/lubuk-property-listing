@@ -397,3 +397,10 @@ table.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
 .info-banner{display:flex;gap:10px;align-items:flex-start;background:var(--blue-50);border:1px solid #cfdcf8;color:#1e3a8a;border-radius:12px;padding:12px 14px;font-size:13px;margin-bottom:16px}
 .kbd{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:var(--line-2);padding:2px 6px;border-radius:5px}
 .pdf-stage{position:fixed;left:-12000px;top:0;width:794px;background:#fff;z-index:-1}
+/* DD/MM/YY display over native date pickers */
+.dwrap{position:relative;display:block;min-width:0}
+.dwrap.inl{display:inline-block}
+.dwrap input[type=date]{color:transparent}
+.dwrap input[type=date]::-webkit-datetime-edit{color:transparent}
+.dwrap .dval{position:absolute;left:13px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--ink);font-size:14px;white-space:nowrap}
+.dwrap.dempty .dval{color:#9aa0b0}

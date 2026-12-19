@@ -15,7 +15,8 @@ const pad2 = n => String(n).padStart(2, '0');
 const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; };
 const toISODate = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const fmtDate = (v) => { if (!v) return '—'; const d = new Date(v); if (isNaN(d)) return v; return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`; };
+/* All dates in the app are shown as DD/MM/YY */
+const fmtDate = (v) => { if (!v) return '—'; const d = /^\d{4}-\d{2}-\d{2}$/.test(String(v)) ? new Date(v + 'T12:00:00') : new Date(v); if (isNaN(d)) return v; return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${String(d.getFullYear()).slice(-2)}`; };
 const fmtDateTime = v => { if (!v) return '—'; const d = new Date(v); return `${fmtDate(d)}, ${d.toLocaleTimeString('en-MY', { hour: 'numeric', minute: '2-digit' })}`; };
 const fmtTime = t => { if (!t) return ''; const [h, m] = t.split(':').map(Number); const ap = h >= 12 ? 'PM' : 'AM'; return `${((h + 11) % 12) + 1}:${pad2(m)} ${ap}`; };
 const ago = ts => {
@@ -171,3 +172,27 @@ function shrinkDataURL(dataURL, maxDim, quality) {
   });
 }
 
+
+/* Date fields: keep the phone/browser calendar picker, but always DISPLAY the chosen date as DD/MM/YY.
+   (Native date boxes otherwise follow the device language, e.g. 12/19/2026 on a US-English laptop.) */
+(function () {
+  const sync = inp => {
+    const w = inp.parentElement; if (!w || !w.classList.contains('dwrap')) return;
+    w.querySelector('.dval').textContent = inp.value ? fmtDate(inp.value) : 'DD/MM/YY';
+    w.classList.toggle('dempty', !inp.value);
+  };
+  const enhance = inp => {
+    if (inp.dataset.dd) return; inp.dataset.dd = '1';
+    const w = document.createElement('span'); w.className = 'dwrap' + (inp.style.width ? ' inl' : '');
+    inp.parentNode.insertBefore(w, inp); w.appendChild(inp);
+    const s = document.createElement('span'); s.className = 'dval'; w.appendChild(s);
+    ['input', 'change', 'blur'].forEach(ev => inp.addEventListener(ev, () => sync(inp)));
+    inp.addEventListener('click', () => { try { inp.showPicker(); } catch (e) { } });
+    sync(inp);
+  };
+  const scan = root => root.querySelectorAll && root.querySelectorAll('input[type="date"]:not([data-dd])').forEach(enhance);
+  new MutationObserver(list => list.forEach(m => m.addedNodes.forEach(n => {
+    if (n.nodeType !== 1) return; if (n.matches('input[type="date"]')) enhance(n); else scan(n);
+  }))).observe(document.documentElement, { childList: true, subtree: true });
+  document.addEventListener('DOMContentLoaded', () => scan(document));
+})();
