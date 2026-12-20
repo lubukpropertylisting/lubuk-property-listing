@@ -524,7 +524,7 @@ const Clients = {
     if (error) throw error; this.rows = data || [];
   },
   async render(el) {
-    el.innerHTML = `<div class="page-actions"><div class="search"><span>${icon('search')}</span><input class="input" placeholder="Search client name / phone" value="${esc(this.q)}" oninput="Clients.q=this.value;Clients.draw()"></div>
+    el.innerHTML = `<div class="page-actions"><div class="search"><span>${icon('search')}</span><input class="input" placeholder="Search name / phone / address" value="${esc(this.q)}" oninput="Clients.q=this.value;Clients.draw()"></div>
       <button class="btn" onclick="Clients.excel()">${icon('sheet')} Client List (Excel)</button><button class="btn gold" onclick="Clients.open()">${icon('plus')} Add Client</button></div>
       <div class="row wrap" style="margin-bottom:14px;gap:6px">${['', ...CLIENT_CATS].map(c => `<button class="btn sm ${this.cat === c ? 'primary' : ''}" onclick="Clients.cat='${c}';Clients.render($('#page'))">${c || 'All'} <span class="badge" style="height:18px;margin-left:2px">${c ? this.rows.filter(r => r.category === c).length : this.rows.length}</span></button>`).join('')}</div>
       <div class="xs muted" style="margin-bottom:10px">${icon('shield', 'sm')} Private CRM · only your account can see these records.</div><div id="clBody">${loadingBox()}</div>`;
@@ -533,7 +533,7 @@ const Clients = {
   },
   draw() {
     const host = $('#clBody'); if (!host) return; const q = this.q.toLowerCase();
-    const rows = this.rows.filter(r => (!this.cat || r.category === this.cat) && (!q || (r.client_name + ' ' + (r.phone || '')).toLowerCase().includes(q)));
+    const rows = this.rows.filter(r => (!this.cat || r.category === this.cat) && (!q || (r.client_name + ' ' + (r.phone || '') + ' ' + (r.full_address || '')).toLowerCase().includes(q)));
     host.innerHTML = rows.length ? `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(290px,1fr))">${rows.map(r => `<div class="card" style="padding:16px;display:flex;flex-direction:column;gap:8px">
         <div class="row"><span class="avatar">${esc(initials(r.client_name))}</span><div class="li-main" style="min-width:0"><b>${esc(r.client_name)}</b><div><span class="badge ${CAT_COLOR[r.category] || ''}">${esc(r.category)}</span></div></div></div>
         ${r.phone ? `<div class="small">${icon('phone', 'sm')} ${esc(r.phone)}</div>` : ''}${r.full_address ? `<div class="small muted">${icon('pin', 'sm')} ${esc(r.full_address)}</div>` : ''}
