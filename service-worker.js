@@ -1,7 +1,7 @@
 /* Diamond Team PWA service worker */
-const VERSION = 'dt-v2.0.11';
-const SHELL = ['/', '/app.html', '/css/styles.css?v=2.0.11', '/js/config.js?v=2.0.11', '/js/core.js?v=2.0.11', '/js/export.js?v=2.0.11', '/js/data.js?v=2.0.11',
-  '/js/inventory.js?v=2.0.11', '/js/calculators.js?v=2.0.11', '/js/work.js?v=2.0.11', '/js/app.js?v=2.0.11', '/manifest.webmanifest',
+const VERSION = 'dt-v2.0.12';
+const SHELL = ['/', '/app.html', '/css/styles.css?v=2.0.12', '/js/config.js?v=2.0.12', '/js/core.js?v=2.0.12', '/js/export.js?v=2.0.12', '/js/data.js?v=2.0.12',
+  '/js/inventory.js?v=2.0.12', '/js/calculators.js?v=2.0.12', '/js/work.js?v=2.0.12', '/js/app.js?v=2.0.12', '/manifest.webmanifest',
   '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png', '/icons/favicon-32.png', '/assets/logo-600.jpg'];
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
