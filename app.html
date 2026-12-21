@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- iPhone/iPad: stop the automatic zoom-in when a text box is tapped (pinch-zoom still works on iOS) -->
+  <script>if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) document.querySelector('meta[name=viewport]').setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover');</script>
   <title>Property Management · Diamond Team</title>
   <meta name="description" content="Property Management by Diamond Team — property inventory, buyer & owner calculators, marketing tracker, reminders and team tools.">
   <meta name="theme-color" content="#18214F">
@@ -19,20 +21,20 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/styles.css?v=2.0.13">
+  <link rel="stylesheet" href="/css/styles.css?v=2.0.14">
 </head>
 <body>
   <div id="app"><div style="min-height:100vh;display:flex;align-items:center;justify-content:center;color:#6E7387;font-family:Inter,system-ui,sans-serif">Loading…</div></div>
   <div id="toasts" class="toasts" aria-live="polite"></div>
   <noscript>Please enable JavaScript to use this app.</noscript>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="/js/config.js?v=2.0.13"></script>
-  <script src="/js/core.js?v=2.0.13"></script>
-  <script src="/js/export.js?v=2.0.13"></script>
-  <script src="/js/data.js?v=2.0.13"></script>
-  <script src="/js/inventory.js?v=2.0.13"></script>
-  <script src="/js/calculators.js?v=2.0.13"></script>
-  <script src="/js/work.js?v=2.0.13"></script>
-  <script src="/js/app.js?v=2.0.13"></script>
+  <script src="/js/config.js?v=2.0.14"></script>
+  <script src="/js/core.js?v=2.0.14"></script>
+  <script src="/js/export.js?v=2.0.14"></script>
+  <script src="/js/data.js?v=2.0.14"></script>
+  <script src="/js/inventory.js?v=2.0.14"></script>
+  <script src="/js/calculators.js?v=2.0.14"></script>
+  <script src="/js/work.js?v=2.0.14"></script>
+  <script src="/js/app.js?v=2.0.14"></script>
 </body>
 </html>

@@ -184,6 +184,8 @@ table.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
 .page-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:18px}
 .scrim{position:fixed;inset:0;background:rgba(15,20,45,.45);z-index:35;opacity:0;pointer-events:none;transition:.2s}
 .bottom-nav{display:none}
+/* phones: the page itself never slides sideways (wide tables still scroll inside their own box) */
+@media(max-width:699px){html,body{overflow-x:clip}}
 @media(max-width:1000px){
   .sidebar{transform:translateX(-100%);box-shadow:var(--shadow-lg)}
   body.nav-open .sidebar{transform:none}
