@@ -1,5 +1,5 @@
 // Vercel Function: link preview (WhatsApp / Facebook / Threads / Telegram) for a shared listing.
-// "/?share=<listing id>&wa=…&by=…" is routed here (see vercel.json; the app page is app.html so "/" is not a static file). It returns the normal app page,
+// "/?share=<listing id>&wa=…&by=…" and short links "/s/<code>" are routed here (see vercel.json; the app page is app.html so "/" is not a static file). It returns the normal app page,
 // but with the preview tags filled in from that listing: cover photo, title, price and specs.
 // Only public listing columns are read (same as a visitor), so the uploader's identity is never exposed.
 const fs = require('fs');
@@ -8,6 +8,7 @@ const path = require('path');
 const SUPABASE_URL = 'https://vwwqcwnxqkqjdcvikyrt.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_Gv1erOnUpuqVCqZdKuGJWw_T3LzNHYa';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const CODE = /^[A-Za-z0-9]{6,12}$/;
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = n => 'RM ' + Number(n || 0).toLocaleString('en-MY', { maximumFractionDigits: 0 });
@@ -28,6 +29,18 @@ async function listing(id) {
   return Array.isArray(rows) && rows[0] ? rows[0] : null;
 }
 
+// Short link code -> listing id + the SHARING agent's name and WhatsApp (never the listing owner).
+async function resolveCode(code) {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/dt_resolve_share`, {
+    method: 'POST',
+    headers: { apikey: SUPABASE_KEY, Accept: 'application/json', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_code: code }),
+  });
+  if (!r.ok) return null;
+  const rows = await r.json();
+  return Array.isArray(rows) && rows[0] ? rows[0] : null;
+}
+
 function render(html, meta) {
   const tags = [
     `<meta property="og:type" content="website">`,
@@ -42,6 +55,7 @@ function render(html, meta) {
     `<meta name="twitter:image" content="${esc(meta.image)}">`,
     `<meta name="description" content="${esc(meta.description)}">`,
   ].join('\n  ');
+  if (meta.share) html = html.replace('</head>', `<script>window.__SHARE=${JSON.stringify(meta.share).replace(/</g, '\\u003c')};</script>\n</head>`);
   return html
     .replace(/\s*<meta (property="og:[^"]+"|name="description"|name="twitter:[^"]+")[^>]*>/g, '')
     .replace(/<title>[^<]*<\/title>/, `<title>${esc(meta.pageTitle || meta.title)}</title>\n  ${tags}`);
@@ -51,15 +65,25 @@ module.exports = async (req, res) => {
   const host = req.headers['x-forwarded-host'] || req.headers.host;
   const base = `https://${host}`;
   const query = req.query || {};
-  const id = String(query.share || '');
-  const fullUrl = base + '/?' + new URLSearchParams(query).toString();
+  const code = CODE.test(String(query.code || '')) ? String(query.code) : '';
+  let id = String(query.share || '');
+  let fullUrl = base + '/?' + new URLSearchParams(query).toString();
+  let share = null;
   let html = page();
+  if (code) {
+    fullUrl = base + '/s/' + code;
+    try {
+      const s = await resolveCode(code);
+      if (s) { share = { code, listing: s.listing_id || '', name: s.agent_name || '', phone: s.agent_phone || '', agentId: s.agent_id || '' }; id = s.listing_id || ''; }
+    } catch (e) { console.error('short link', e); }
+  }
 
   let meta = {
     title: 'Property Listings · Diamond Team',
     description: 'Browse curated properties for sale and rent by Diamond Team.',
     image: base + '/assets/logo-600.jpg',
     url: fullUrl,
+    share,
   };
   try {
     const p = UUID.test(id) ? await listing(id) : null;
@@ -81,6 +105,7 @@ module.exports = async (req, res) => {
         description: (p.headline ? `“${p.headline}” · ` : '') + specs,
         image: cover || meta.image,
         url: fullUrl,
+        share,
       };
     }
   } catch (e) {

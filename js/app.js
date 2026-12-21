@@ -138,7 +138,7 @@ const APP = {
       if (topic === 'properties') { if (this.route === 'inventory') Inv.renderResults(); else if (this.route === 'listing') PIL.renderTable(); else if (this.route === 'dashboard') Dash.render($('#page')); }
       if (topic === 'reminders') { APP.setBell(Reminders.due().length); }
     });
-    Props.load(); Props.subscribe(); Reminders.start();
+    Props.load(); Props.subscribe(); Reminders.start(); ShortLinks.load();
     this.fromHash();
   },
   fromHash() {

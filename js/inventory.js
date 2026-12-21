@@ -2,14 +2,44 @@
    PROPERTY INVENTORY · PROPERTY INVENTORY LISTING · VISITOR VIEW
    ========================================================= */
 const ShareCtx = (() => {
+  // Short links (/s/<code>) are resolved on the server, which puts the sharing agent's details in window.__SHARE.
+  const s = window.__SHARE;
+  if (s && s.code) return { phone: waNum(s.phone || ''), name: s.name || '', agentId: s.agentId || '', listing: s.listing || '', code: s.code };
   const q = new URLSearchParams(location.search);
-  return { phone: waNum(q.get('wa') || ''), name: q.get('by') || '', agentId: q.get('agent_id') || '', listing: q.get('share') || '' };
+  return { phone: waNum(q.get('wa') || ''), name: q.get('by') || '', agentId: q.get('agent_id') || '', listing: q.get('share') || '', code: '' };
 })();
+/* Short share links: www.lubukpropertylisting.com/s/<code>. One code per (agent, listing); null listing = whole inventory.
+   Codes are made on this device and saved in the background, so sharing stays inside the tap (needed by iOS).
+   If the share_links table is not available, the full-length link is used as before. */
+const ShortLinks = {
+  map: null,
+  async load() {
+    if (!Auth.user) return;
+    const { data, error } = await SB.from('share_links').select('code,listing_id').eq('agent_id', Auth.user.id).order('created_at');
+    if (error) { console.warn('short links', error.message); this.map = null; return; }
+    const m = {}; (data || []).forEach(r => { m[r.listing_id || ''] = r.code; }); this.map = m;
+  },
+  newCode() {
+    const a = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789', b = crypto.getRandomValues(new Uint8Array(8));
+    return Array.from(b, x => a[x % a.length]).join('');
+  },
+  url(listingId) {
+    if (!this.map || !Auth.user) return null;
+    const k = listingId || '';
+    if (!this.map[k]) {
+      const code = this.newCode(); this.map[k] = code;
+      SB.from('share_links').insert({ code, listing_id: listingId || null }).then(({ error }) => {
+        if (error) { if (this.map && this.map[k] === code) delete this.map[k]; console.warn('short link', error.message); toast('Short link could not be saved. Please share again.', 'err'); }
+      });
+    }
+    return location.origin + '/s/' + this.map[k];
+  },
+};
 function sharingAgent() {
   if (Auth.profile) return { name: Auth.profile.full_name || '', phone: waNum(Auth.profile.phone || ''), id: Auth.profile.id, ren: Auth.profile.ren_number || '' };
   return { name: ShareCtx.name, phone: ShareCtx.phone, id: ShareCtx.agentId, ren: '' };
 }
-const BASE_URL = () => location.origin + location.pathname;
+const BASE_URL = () => location.origin + '/';
 const PROPERTY_TYPES = ['Apartment', 'Condominium', 'Service Residence', 'Flat', 'Terrace House', 'Townhouse', 'Cluster House', 'Semi-D', 'Bungalow', 'Shoplot', 'Land', 'Other'];
 
 const Inv = {
@@ -152,7 +182,7 @@ const Inv = {
   /* ---------------- detail ---------------- */
   view(id) {
     const p = Props.get(id); if (!p) return;
-    if (APP.visitor) recordVisitorEvent(p, 'listing_view', ShareCtx.name);
+    if (APP.visitor) recordVisitorEvent(p, 'listing_view', ShareCtx.name); else ShortLinks.url(p.id);   // prepare the short link before a share button is tapped
     const ph = Props.ordered(p); const manage = this.canManage(p);
     const facts = [['Category', p.category], ['Property Type', p.type], ['Tenure', p.tenure], ['Lot Type', p.lot], ['Bedrooms', p.beds], ['Bathrooms', p.baths],
     ['Car Parks', p.carparks], ['Built-up', p.size ? fmt(p.size, 0) + ' sqft' : null], ['Price psf', num(p.size) > 0 ? 'RM ' + fmt(num(p.price) / num(p.size)) : null],
@@ -202,7 +232,8 @@ const Inv = {
   shareData(p) {
     const ag = sharingAgent(); const url = new URL(BASE_URL());
     url.searchParams.set('share', p.id); if (ag.phone) url.searchParams.set('wa', ag.phone); if (ag.name) url.searchParams.set('by', ag.name); if (ag.id) url.searchParams.set('agent_id', ag.id);
-    const link = url.toString();
+    const short = APP.visitor ? (ShareCtx.code && ShareCtx.listing === p.id ? location.origin + '/s/' + ShareCtx.code : null) : ShortLinks.url(p.id);
+    const link = short || url.toString();
     const text = `${p.title}\n${p.location}\nPRICE: RM ${Number(p.price).toLocaleString('en-MY')}${Props.isRental(p) ? ' / MONTH' : ''}\n${p.category || 'Subsale'} · ${p.type || ''} · ${p.beds ?? '—'} BEDROOMS · ${p.baths ?? '—'} BATHROOMS\nCONTACT: ${ag.name || 'Diamond Team Agent'}\nWHATSAPP: ${ag.phone ? '+' + ag.phone : 'Please contact via listing link'}\n${link}`;
     return { link, text, agent: ag };
   },
@@ -235,7 +266,7 @@ const Inv = {
     const ag = sharingAgent(); const url = new URL(BASE_URL());
     if (ag.phone) url.searchParams.set('wa', ag.phone); else { toast('Add your WhatsApp number to your team profile first.', 'err'); return; }
     if (ag.name) url.searchParams.set('by', ag.name); if (ag.id) url.searchParams.set('agent_id', ag.id);
-    const link = url.toString(); const text = `Lihat senarai hartanah terkini oleh ${ag.name || 'Diamond Team'}:\n${link}`; this._invShare = { link, text };
+    const link = (APP.visitor ? null : ShortLinks.url(null)) || url.toString(); const text = `Lihat senarai hartanah terkini oleh ${ag.name || 'Diamond Team'}:\n${link}`; this._invShare = { link, text };
     openModal({
       title: 'Share Inventory Link',
       body: `<p class="muted" style="margin-top:0">Visitors who open this link can browse and search all Property Inventory listings (no login). Enquiries go to <b>your</b> WhatsApp.</p>

@@ -1,7 +1,7 @@
 /* Diamond Team PWA service worker */
-const VERSION = 'dt-v2.0.5';
-const SHELL = ['/', '/app.html', '/css/styles.css?v=2.0.5', '/js/config.js?v=2.0.5', '/js/core.js?v=2.0.5', '/js/export.js?v=2.0.5', '/js/data.js?v=2.0.5',
-  '/js/inventory.js?v=2.0.5', '/js/calculators.js?v=2.0.5', '/js/work.js?v=2.0.5', '/js/app.js?v=2.0.5', '/manifest.webmanifest',
+const VERSION = 'dt-v2.0.6';
+const SHELL = ['/', '/app.html', '/css/styles.css?v=2.0.6', '/js/config.js?v=2.0.6', '/js/core.js?v=2.0.6', '/js/export.js?v=2.0.6', '/js/data.js?v=2.0.6',
+  '/js/inventory.js?v=2.0.6', '/js/calculators.js?v=2.0.6', '/js/work.js?v=2.0.6', '/js/app.js?v=2.0.6', '/manifest.webmanifest',
   '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png', '/icons/favicon-32.png', '/assets/logo-600.jpg'];
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
@@ -16,7 +16,8 @@ self.addEventListener('fetch', e => {
   if (url.hostname.endsWith('.supabase.co') || url.hostname.endsWith('.supabase.in')) return;
   // Pages: network first so new deployments show up immediately, cache as offline fallback.
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(r => { const copy = r.clone(); caches.open(VERSION).then(c => c.put('/', copy)); return r; })
+    // Short-link pages (/s/<code>) carry one agent's details, so they are never stored as the offline page.
+    e.respondWith(fetch(req).then(r => { if (!url.pathname.startsWith('/s/')) { const copy = r.clone(); caches.open(VERSION).then(c => c.put('/', copy)); } return r; })
       .catch(() => caches.match('/')));
     return;
   }
