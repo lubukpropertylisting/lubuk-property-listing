@@ -165,6 +165,8 @@ table.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
 .side-user .nm{font-weight:600;font-size:13px;line-height:1.2}
 .side-user .rl{font-size:11.5px;color:rgba(255,255,255,.55)}
 .side-user .icon-btn{background:transparent;border-color:rgba(255,255,255,.15);color:rgba(255,255,255,.8)}
+/* laptop sidebar (always shown above 1000px): text one size smaller */
+@media(min-width:1001px){.nav-group{font-size:9.5px}.nav a{font-size:12.5px}.side-user .nm{font-size:12px}.side-user .rl{font-size:10.5px}}
 .avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#e3c27a);color:var(--navy-900);display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:none;font-family:var(--font-head)}
 .avatar.sm{width:28px;height:28px;font-size:11px}
 .avatar.navy{background:linear-gradient(135deg,var(--navy),#4b5fb8);color:#fff}
