@@ -114,7 +114,13 @@ const Inv = {
     const g = $('.prop-grid'); if (!g) return;
     const big = this.bigScreen(); g.classList.toggle('fit4', big); g.style.zoom = ''; g.style.gridTemplateColumns = '';
     if (!big) { if (this._fitSize && !fromRender) { this._fitSize = 0; this.renderResults(); } return; }
-    const CW = 325, GAP = 18;                                        // design size of one card
+    if (matchMedia('(hover:none) and (pointer:coarse)').matches) {   // tablet: 4 across (2 when held upright), scaled to fill the width, 8 per page
+      const n = innerWidth > innerHeight ? 4 : 2;
+      g.style.gridTemplateColumns = `repeat(${n}, 325px)`; g.style.zoom = Math.min(1.25, $('#invResults').clientWidth / (n * 325 + (n - 1) * 18));
+      if (this.pageSize !== 8) { this._fitSize = 8; if (!this._refit) { this._refit = true; this.renderResults(); this._refit = false; } }
+      return;
+    }
+    const CW = 325, GAP = 18;                                        // laptop: design size of one card
     g.style.gridTemplateColumns = `repeat(${g.children.length}, ${CW}px)`; g.style.alignItems = 'start';
     const H = Math.max(0, ...[...g.children].map(c => c.offsetHeight)); g.style.alignItems = '';
     const availW = $('#invResults').clientWidth, availH = innerHeight - ($('.topbar')?.offsetHeight || 66) - 70;   // room for the 'N properties' line
