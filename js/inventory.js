@@ -94,7 +94,7 @@ const Inv = {
     const host = $('#invResults'); if (!host) return;
     if (!Props.loaded) { host.innerHTML = `<div class="empty">${icon('refresh')}<h3>Loading property stock…</h3></div>`; return; }
     if (Props.error) { host.innerHTML = `<div class="info-banner">${icon('alert')}<div><b>Property stock could not be loaded.</b><br>${esc(Props.error.message)}<br>Make sure the Supabase migration <span class="kbd">20261219_diamond_team_v2.sql</span> has been run.</div></div>`; return; }
-    this.pageSize = this.bigScreen() ? 8 : 12;
+    this.pageSize = this.bigScreen() ? (this._fitSize || 8) : 12;
     const rows = this.filtered(); const pages = Math.max(1, Math.ceil(rows.length / this.pageSize)); this.page = Math.min(this.page, pages);
     const first = (this.page - 1) * this.pageSize; const shown = rows.slice(first, first + this.pageSize);
     host.innerHTML = `<div class="row mt-0" style="margin-bottom:12px"><b>${rows.length}</b><span class="muted">${this.mode === 'rent' ? 'properties for rent' : 'properties for sale'}</span></div>
@@ -103,20 +103,26 @@ const Inv = {
         <button class="btn sm" ${this.page === 1 ? 'disabled' : ''} onclick="Inv.go(-1)">${icon('chevL', 'sm')} Previous</button>
         <span class="small muted">Page ${this.page} of ${pages}</span>
         <button class="btn sm" ${this.page === pages ? 'disabled' : ''} onclick="Inv.go(1)">Next ${icon('chevR', 'sm')}</button></div>` : ''}`;
-    this.fitGrid();
+    this.fitGrid(true);
   },
-  /* Laptop & tablet: 8 listings per page, laid out 4 x 2 and scaled to fit one screen (phones are not affected). */
+  /* Laptop & tablet: every card keeps the same size; as many columns as fit across the screen, 2 rows high,
+     scaled so those 2 rows fit one screen. Listings per page = columns x 2 (e.g. 12 on a laptop, 8 on a tablet).
+     Phones are not affected. */
   bigScreen() { return matchMedia('(min-width:700px) and (min-height:450px)').matches; },
-  fitGrid() {
+  fitGrid(fromRender) {
     if (!this._fitBound) { this._fitBound = true; let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => this.fitGrid(), 150); }); document.fonts?.ready.then(() => this.fitGrid()); }
     const g = $('.prop-grid'); if (!g) return;
-    const big = this.bigScreen(); g.classList.toggle('fit4', big); g.style.zoom = ''; g.style.width = '';
-    if (!big) return;
-    const D = 1354; g.style.width = D + 'px';                       // design width: 4 cards of ~325px
-    const cards = [...g.children], rowH = r => Math.max(0, ...cards.slice(r * 4, r * 4 + 4).map(c => c.offsetHeight));
-    const H = rowH(0) + (cards.length > 4 ? 18 + rowH(1) : 0);
+    const big = this.bigScreen(); g.classList.toggle('fit4', big); g.style.zoom = ''; g.style.gridTemplateColumns = '';
+    if (!big) { if (this._fitSize && !fromRender) { this._fitSize = 0; this.renderResults(); } return; }
+    const CW = 325, GAP = 18;                                        // design size of one card
+    g.style.gridTemplateColumns = `repeat(${g.children.length}, ${CW}px)`; g.style.alignItems = 'start';
+    const H = Math.max(0, ...[...g.children].map(c => c.offsetHeight)); g.style.alignItems = '';
     const availW = $('#invResults').clientWidth, availH = innerHeight - ($('.topbar')?.offsetHeight || 66) - 70;   // room for the 'N properties' line
-    g.style.zoom = Math.min(1.25, availW / D, H ? availH / H : 1);
+    const z = Math.min(1.15, Math.max(0.45, availH / (2 * H + GAP)));
+    const cols = Math.max(2, Math.min(10, Math.floor((availW / z + GAP) / (CW + GAP))));
+    g.style.gridTemplateColumns = `repeat(${cols}, ${CW}px)`; g.style.zoom = z;
+    const size = cols * 2;
+    if (size !== this.pageSize) { this._fitSize = size; if (!this._refit) { this._refit = true; this.renderResults(); this._refit = false; } }
   },
   go(d) { this.page += d; this.renderResults(); $('#invResults')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
 
