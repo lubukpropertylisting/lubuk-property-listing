@@ -1,5 +1,5 @@
 /* Diamond Team PWA service worker */
-const VERSION = 'dt-v2.0.18';
+const VERSION = 'dt-v2.0.19';
 const SHELL = ['/', '/app.html', '/css/styles.css?v=2.0.16', '/js/config.js?v=2.0.16', '/js/core.js?v=2.0.16', '/js/export.js?v=2.0.16', '/js/data.js?v=2.0.16',
   '/js/inventory.js?v=2.0.16', '/js/calculators.js?v=2.0.16', '/js/work.js?v=2.0.16', '/js/app.js?v=2.0.16', '/manifest.webmanifest',
   '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png', '/icons/favicon-32.png', '/assets/logo-600.jpg'];
