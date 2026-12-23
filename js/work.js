@@ -464,12 +464,15 @@ const Subsale = {
     const host = $('#ssBody'); if (!host) return; const rows = this.shown(); const now = new Date();
     const ym = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}`, y = String(now.getFullYear());
     const mRows = rows.filter(r => (r.date_sold || '').startsWith(ym)), yRows = rows.filter(r => (r.date_sold || '').startsWith(y));
+    const maRows = rows.filter(r => (r.date_approved || '').startsWith(ym)), yaRows = rows.filter(r => (r.date_approved || '').startsWith(y));
     const sum = a => a.reduce((s, r) => s + num(r.commission), 0);
     const agents = [...new Set(this.rows.map(r => r.agent_name).filter(Boolean))].sort();
     const stage = r => r.date_disbursed ? ['Disbursed', 'green'] : r.date_approved ? ['Loan Approved', 'blue'] : r.date_sold ? ['Sold', 'gold'] : ['Pending', ''];
     host.innerHTML = `<div class="grid g3" style="margin-bottom:16px">
-        <div class="card stat"><div class="s-top"><span class="s-lbl">Total Commission This Month</span><span class="s-ic green">${icon('coins')}</span></div><div class="s-val">${money(sum(mRows))}</div><div class="s-sub">${now.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })} · <b>${mRows.length}</b> unit(s)</div></div>
+        <div class="card stat"><div class="s-top"><span class="s-lbl">Total Sold This Month</span><span class="s-ic green">${icon('coins')}</span></div><div class="s-val">${money(sum(mRows))}</div><div class="s-sub">${now.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })} · <b>${mRows.length}</b> unit(s)</div></div>
+        <div class="card stat"><div class="s-top"><span class="s-lbl">Total Approval This Month</span><span class="s-ic blue">${icon('check')}</span></div><div class="s-val">${money(sum(maRows))}</div><div class="s-sub">${now.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })} · <b>${maRows.length}</b> unit(s)</div></div>
         <div class="card stat"><div class="s-top"><span class="s-lbl">Total Commission This Year</span><span class="s-ic gold">${icon('trend')}</span></div><div class="s-val">${money(sum(yRows))}</div><div class="s-sub">${y} · <b>${yRows.length}</b> unit(s)</div></div>
+        <div class="card stat"><div class="s-top"><span class="s-lbl">Total Approval This Year</span><span class="s-ic blue">${icon('check')}</span></div><div class="s-val">${money(sum(yaRows))}</div><div class="s-sub">${y} · <b>${yaRows.length}</b> unit(s)</div></div>
         <div class="card stat"><div class="s-top"><span class="s-lbl">Pipeline</span><span class="s-ic navy">${icon('report')}</span></div><div class="s-val">${rows.filter(r => !r.date_disbursed).length}</div><div class="s-sub">awaiting disbursement · <b>${rows.length}</b> total</div></div></div>
       <div class="card"><div class="card-h"><h3>Reports</h3>${Auth.isAdmin ? `<select class="select" style="width:auto;height:34px" onchange="Subsale.agent=this.value;Subsale.draw()"><option value="">All agents</option>${agents.map(a => `<option ${this.agent === a ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select>` : ''}</div>
       ${rows.length ? `<div class="table-wrap"><table class="tbl"><thead><tr>${Auth.isAdmin ? '<th>Agent</th>' : ''}<th>Full Address</th><th class="num">Total Comm.</th><th>Date Sold</th><th>Loan Approved</th><th>Disbursed</th><th>Stage</th><th>Note</th><th></th></tr></thead><tbody>
